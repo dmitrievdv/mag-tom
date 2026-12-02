@@ -416,30 +416,30 @@ function rolling_mean(array, window)
     return rolled
 end
 
-# source_known = open("../hart_to_fit/mag_3-4_15_43_S.bin", "r") do io
-#     read_array(io, Float64)
-# end
+source_known = open("../hart_source_pds70.bin", "r") do io
+    read_array(io, Float64)
+end
 
-# io = open("../hart_to_fit/mag_3-4_15_43_P.bin", "r") 
-# v_zs = reverse(read_array(io, Float64))
-# profile = reverse(read_array(io, Float64)) .+ 0.00*randn(length(v_zs))
-# profile[1] = 1.0; profile[end] = 1.0
-# close(io)
+io = open("../hart_prof_pds70.bin", "r") 
+v_zs = reverse(read_array(io, Float64))
+profile = reverse(read_array(io, Float64)) .+ 0.00*randn(length(v_zs))
+profile[1] = 1.0; profile[end] = 1.0
+close(io)
 GLMakie.activate!()
 
-v_zs = Float64[]
-profile = Float64[]
-open("../pds70obs-archive_2-nolines.dat", "r") do io
-    for line in readlines(io)   
-        v_z, r = parse.(Float64, split(line))
-        # r = r - 0.6*exp(-(v_z^2/(2*20^2)))
-        # if v_z < -250 
-        #     r = 1
-        # end
-        push!(v_zs, v_z)
-        push!(profile, r)
-    end
-end
+# v_zs = Float64[]
+# profile = Float64[]
+# open("../pds70obs-archive_2-nolines.dat", "r") do io
+#     for line in readlines(io)   
+#         v_z, r = parse.(Float64, split(line))
+#         # r = r - 0.6*exp(-(v_z^2/(2*20^2)))
+#         # if v_z < -250 
+#         #     r = 1
+#         # end
+#         push!(v_zs, v_z)
+#         push!(profile, r)
+#     end
+# end
 
 v_zs_old = Float64[]
 profile_old = Float64[]
@@ -452,7 +452,7 @@ open("../pds70obs-archive_2.dat", "r") do io
 end
 
 
-star = Star("PDS70", 1.26, 0.76, 4060, 21)
+star = Star("PDS70", 1.26, 0.76, 4060, 0)
 
 inc = 60
 
@@ -463,19 +463,17 @@ fig = plot_observed_saved_kernel(star, v_zs*1e5, profile, 64; kernels_dir="../ke
 # fig = plot_observed_lsq_fft_fit(star, 45, 4.0, 0.6, n, n, (-3e7, 6e7), 4e6, v_zs*1e5, profile; center = 0)
 
 
-# R_ms = [3,3.5,4]
-# n_S = size(source_known)[2]
-# for i_Rm = 1:3
-#     R_m = R_ms[i_Rm]
-#     rs = collect(range(1,R_m,n_S))
-#     θs = asin.(sqrt.(rs/R_m))
-#     ζs = zeros(n_S)
-#     for i_ζ = 1:n_S
-#         r_m, ζ = spheretogridproper(DipoleGeometry(3,4), rs[i_ζ], θs[i_ζ])
-#         ζs[i_ζ] = ζ
-#     end
-#     lines!(fig.content[13], ζs, log10.(source_known[i_Rm,:]))
-# end
+R_ms = [4:0.15:4.6]
+n_S = size(source_known)[2]
+for i_Rm = 1:2:5
+    
+    ζs = [0:0.01:1;]
+    # for i_ζ = 1:n_S
+    #     r_m, ζ = spheretogridproper(DipoleGeometry(4,4.6), rs[i_ζ], θs[i_ζ])
+    #     ζs[i_ζ] = ζ
+    # end
+    lines!(fig.content[13], ζs, source_known[i_Rm,:])
+end
 
 scene = display(fig)
 wait(scene)
